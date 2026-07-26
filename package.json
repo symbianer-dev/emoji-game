@@ -8,15 +8,16 @@
     "start": "npx http-server . -p 8000 --cors",
     "predeploy": "echo 'predeploy - no build step'",
     "deploy": "gh-pages -d .",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node test_headless.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "puppeteer": "^24.26.1"
+    "phaser": "3.55.2"
   },
   "devDependencies": {
-    "gh-pages": "^5.0.0"
+    "gh-pages": "^5.0.0",
+    "puppeteer": "^24.26.1"
   }
 }

@@ -8,8 +8,12 @@
 <body>
     <div id="phaser-example"></div>
 
-    <!-- Phaser global (sediakan sebelum module agar `Phaser` tersedia) -->
-    <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.min.js"></script>
+    <!-- Phaser global (sediakan sebelum module agar `Phaser` tersedia).
+         Vendored dari node_modules/phaser@3.55.2 — versi yang sama dengan CDN
+         sebelumnya, supaya game tetap jalan offline dan tidak bergantung pada
+         jsDelivr. Perbarui lewat: npm install phaser@<versi> lalu salin
+         node_modules/phaser/dist/phaser.min.js ke vendor/ -->
+    <script src="./vendor/phaser.min.js"></script>
 
     <!-- main.js sebagai ES module (cache-bust supaya browser mengambil versi terbaru) -->
     <script type="module" src="./main.js?cb=20251026"></script>

@@ -6,7 +6,7 @@ export default class Preloader extends Phaser.Scene
 
         this.loadText;
     }
-2
+
     preload ()
     {
     // Ensure we load assets from the local assets folder explicitly
@@ -22,10 +22,12 @@ export default class Preloader extends Phaser.Scene
     this.load.image('logo', 'assets/games/emoji-match/logo.png');
     this.load.atlas('emojis', 'assets/games/emoji-match/emojis.png', 'assets/games/emoji-match/emojis.json');
 
-    // Audio (explicit local paths)
-    this.load.audio('music', [ 'assets/games/emoji-match/sounds/music.ogg' ]);
-    this.load.audio('countdown', [ 'assets/games/emoji-match/sounds/countdown.ogg' ]);
-    this.load.audio('match', [ 'assets/games/emoji-match/sounds/match.ogg' ]);
+    // Audio (explicit local paths). Two formats per sound: Phaser picks the
+    // first the browser can decode. Safari (desktop and all iOS browsers)
+    // cannot play Ogg Vorbis, so the .m4a fallback is what makes those audible.
+    this.load.audio('music', [ 'assets/games/emoji-match/sounds/music.ogg', 'assets/games/emoji-match/sounds/music.m4a' ]);
+    this.load.audio('countdown', [ 'assets/games/emoji-match/sounds/countdown.ogg', 'assets/games/emoji-match/sounds/countdown.m4a' ]);
+    this.load.audio('match', [ 'assets/games/emoji-match/sounds/match.ogg', 'assets/games/emoji-match/sounds/match.m4a' ]);
     }
 
     create ()

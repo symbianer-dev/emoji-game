@@ -15,3 +15,7 @@ const config = {
 };
 
 let game = new Phaser.Game(config);
+
+//  Standard Phaser convention: makes the running game reachable for debugging
+//  and for the headless smoke test in test_headless.js
+window.game = game;

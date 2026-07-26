@@ -60,9 +60,19 @@ Phase 1 is the highest value per hour by a wide margin.
 
 ---
 
-### Phase 1 — Fix the foundation (~½ day)
+### Phase 1 — Fix the foundation (~½ day) — **done**
 
 Goal: the game is correct, silent-free on iOS, and remembers your best score.
+
+Two things were pulled in from later phases while doing this work:
+
+- **Phaser is now vendored locally** (`vendor/phaser.min.js`, pinned 3.55.2) instead
+  of loaded from jsDelivr. This was Phase 4 item 6, but the CDN is unreachable
+  from the test sandbox, so it blocked the smoke test. Same version, no behaviour
+  change; the game now also works offline.
+- **A stale-timer bug on replay** was found and fixed: Phaser reuses the scene
+  instance, so a finished `this.timer` survived into the next run and `update()`
+  drew its frozen clock before the new game started. `create()` now clears it.
 
 1. **Remove the console cheat** (B1). Delete the `Pair:` log. If a debug view is
    wanted, gate it behind a `?debug=1` query param read once in `main.js`.
@@ -191,9 +201,8 @@ Goal: the game is playable on the devices people actually hold.
    both, and consider dropping `music` to ~64 kbps mono (it is 1.7 MB today).
    Target: **under 800 KB total**, from 2.2 MB.
 6. **Housekeeping.** Delete the empty `download` file and the 1-byte
-   `favicon.ico` (or replace it with a real icon), and pin Phaser locally instead
-   of the jsDelivr CDN in `index.html:12` so the game works offline and cannot
-   break from an upstream CDN change.
+   `favicon.ico` (or replace it with a real icon). *(Pinning Phaser locally,
+   originally part of this item, was done in Phase 1 — see above.)*
 
 **Done when:** the game is playable one-handed on a phone in portrait, fully
 keyboard-navigable, and the initial payload is under 800 KB.

@@ -1,3 +1,5 @@
+import { saveHighscore } from './storage.js';
+
 export default class MainGame extends Phaser.Scene
 {
     constructor ()
@@ -26,6 +28,11 @@ export default class MainGame extends Phaser.Scene
     create ()
     {
         this.add.image(400, 300, 'background');
+
+        //  Phaser reuses the scene instance across replays, so a finished timer
+        //  from the previous run would still be here and update() would draw its
+        //  frozen clock before this run has started
+        this.timer = null;
 
         this.circle1 = this.add.circle(0, 0, 42).setStrokeStyle(3, 0xf8960e);
         this.circle2 = this.add.circle(0, 0, 42).setStrokeStyle(3, 0x00ff00);
@@ -75,7 +82,22 @@ export default class MainGame extends Phaser.Scene
 
         });
 
-        this.input.on('gameobjectdown', this.selectEmoji, this);
+        //  Sits below the grid so the board stays readable while the player
+        //  sizes it up — the clock only starts once they tap
+        this.startPrompt = this.add.text(400, 540, 'Tap to Start', fontStyle).setOrigin(0.5);
+
+        this.tweens.add({
+            targets: this.startPrompt,
+            alpha: { from: 1, to: 0.4 },
+            yoyo: true,
+            repeat: -1,
+            duration: 700,
+            ease: 'sine.inout'
+        });
+
+        //  Note: selection is wired up in start(), not here. Phaser emits
+        //  gameobjectdown *before* pointerdown, so registering it now would let
+        //  the very tap that starts the game also select an emoji.
         this.input.once('pointerdown', this.start, this);
 
         this.highscore = this.registry.get('highscore');
@@ -85,8 +107,13 @@ export default class MainGame extends Phaser.Scene
 
     start ()
     {
+        this.startPrompt.destroy();
+        this.startPrompt = null;
+
         this.score = 0;
         this.matched = false;
+
+        this.input.on('gameobjectdown', this.selectEmoji, this);
 
         this.timer = this.time.addEvent({ delay: 30000, callback: this.gameOver, callbackScope: this });
 
@@ -116,6 +143,11 @@ export default class MainGame extends Phaser.Scene
             //  Is it a match?
             if (emoji.frame.name === this.selectedEmoji.frame.name)
             {
+                //  Lock input until the new grid is in place, so taps during the
+                //  match animation can't select emojis that are being torn down
+                this.matched = true;
+                this.selectedEmoji = null;
+
                 this.circle1.setStrokeStyle(3, 0x00ff00);
                 this.circle2.setPosition(emoji.x, emoji.y);
                 this.circle2.setVisible(true);
@@ -145,8 +177,8 @@ export default class MainGame extends Phaser.Scene
 
     newRound ()
     {
-        this.matched = false;
-
+        //  Input stays locked until arrangeGrid() has the next board ready:
+        //  the old emojis are still interactive while they tween out
         this.score++;
 
         this.scoreText.setText('Found: ' + this.score);
@@ -196,10 +228,9 @@ export default class MainGame extends Phaser.Scene
         //  Set the frame to match
         this.child2.setFrame(this.child1.frame.name);
 
-        console.log('Pair: ', index1, index2);
-
-        //  Clear the currently selected emojis (if any)
+        //  Clear the currently selected emojis (if any) and take input again
         this.selectedEmoji = null;
+        this.matched = false;
 
         //  Stagger tween them all in
         this.tweens.add({
@@ -242,13 +273,13 @@ export default class MainGame extends Phaser.Scene
 
         this.input.off('gameobjectdown', this.selectEmoji, this);
 
-        console.log(this.score, this.highscore);
-
         if (this.score > this.highscore)
         {
-            console.log('high set');
+            this.highscore = this.score;
 
             this.registry.set('highscore', this.score);
+
+            saveHighscore(this.score);
         }
 
         this.tweens.add({
